@@ -8,17 +8,38 @@ digits = string.digits
 symbols = string.punctuation
 
 
-print("Welcome to the Password Generator!\n");
+# Input validation func
+def get_valid_input(prompt, minimum, maximum):
+    while True:
+        try:
+            value = int(input(prompt))            
+            if value < minimum or value > maximum:
+                print(f"Enter a number between {minimum} and {maximum}.")
+            else:
+                return value
+        except ValueError:
+            print("Please enter a valid integer.")
+
+
+print("Welcome to the Password Generator!\n")
 
 
 # Input constraints
-password_length = int(input("Enter password length: "))
-uppercase_count = int(input("Enter number of uppercase letters: "))
-digit_count = int(input("Enter number of digits: "))
-symbol_count = int(input("Enter number of symbols: "))
-lowercase_count = password_length - uppercase_count - digit_count - symbol_count
+password_length = get_valid_input("Enter password length: ", 1, 128)
+remaining_length = password_length
 
-# Select random elements from specificed pool in range of count
+uppercase_count = get_valid_input("Enter number of uppercase letters: ", 0, remaining_length)
+remaining_length -= uppercase_count
+
+digit_count = get_valid_input("Enter number of digits: ", 0, remaining_length)
+remaining_length -= digit_count
+
+symbol_count = get_valid_input("Enter number of symbols: ", 0, remaining_length)
+remaining_length -= symbol_count
+
+lowercase_count = remaining_length
+
+# Select random elements from speciiced pool in range of count
 generated_uppercase = "".join(secrets.choice(upper_alphabet) for _ in range(uppercase_count))
 generated_digit = "".join(secrets.choice(digits) for _ in range(digit_count))
 generated_symbol = "".join(secrets.choice(symbols) for _ in range(symbol_count))
