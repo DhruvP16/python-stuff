@@ -1,0 +1,8 @@
+# Python cache files
+__pycache__/
+*.pyc
+
+# Generated testing results
+test_results.txt
+unit_test_results.txt
+final_test_results.txt
