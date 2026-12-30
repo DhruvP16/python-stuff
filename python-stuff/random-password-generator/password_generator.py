@@ -390,59 +390,59 @@ def display_password_results(password, label="Generated Password"):
 # Main program
 def main():
     print("Welcome to the Password Generator!\n")
-
-    # Selection mode for password
-    user_choice = get_valid_input(
-        "Select password mode:\n"
-        "1. Random password\n"
-        "2. Themed password\n\n"
-        "Enter choice: ", 1, 2
-    )
-
-    # Random password mode
-    if user_choice == 1:
-        generated_password = random_password_mode()
-
-    # Themed password mode
-    else:
-        generated_password = themed_password_mode()
-
-    # Display password results
-    display_password_results(generated_password)
-
-    # Password strengthening option
-    if len(generated_password) < 128:
-
+    while True:
+        # Selection mode for password
         user_choice = get_valid_input(
-            "\n1. Keep password\n"
-            "2. Strengthen password\n\n"
-            "Enter choice: ", 1, 2
+            "\nSelect password mode:\n"
+            "1. Random password\n"
+            "2. Themed password\n"
+            "3. Exit\n\n"
+            "Enter choice: ", 1, 3
         )
 
-        if user_choice == 2:
+        # Exit program
+        if user_choice == 3:
+            print("\nThank you for using the Password Generator!")
+            break
 
-            current_length = len(generated_password)
+        # Random password mode
+        elif user_choice == 1:
+            generated_password = random_password_mode()
+        # Themed password mode
+        else:
+            generated_password = themed_password_mode()
 
-            print(f"\nCurrent password length: {current_length}")
+        # Display password results
+        display_password_results(generated_password)
 
-            new_length = get_valid_input(
-                "Enter new desired password length: ",
-                current_length + 1, 128
+        # Password strengthening option
+        if len(generated_password) < 128:
+            user_choice = get_valid_input(
+                "\n1. Keep password\n"
+                "2. Strengthen password\n\n"
+                "Enter choice: ", 1, 2
             )
 
-            # Calculate additional characters needed
-            additional_length = new_length - current_length
+            if user_choice == 2:
+                current_length = len(generated_password)
+                print(f"\nCurrent password length: {current_length}")
+                new_length = get_valid_input(
+                    "Enter new desired password length: ",
+                    current_length + 1, 128)
 
-            # Strengthen password
-            generated_password = strengthen_password(generated_password, additional_length)
+                # Calculate additional characters needed
+                additional_length = new_length - current_length
 
-            # Display updated results
-            display_password_results(generated_password, "New Generated Password")
+                # Strengthen password
+                generated_password = strengthen_password(generated_password, additional_length)
 
+                # Display updated results
+                display_password_results(generated_password, "New Generated Password")
+
+            else:
+                print("\nPassword kept.")
         else:
-            print("\nPassword kept.")
-    else:
-        print("\nMaximum password length reached.")
+            print("\nMaximum password length reached.")
 
 
 if __name__ == "__main__":
