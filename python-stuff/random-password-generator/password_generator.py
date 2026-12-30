@@ -2,6 +2,10 @@ import string
 import secrets
 import math
 
+# Password Configuration
+MAX_PASSWORD_LENGTH = 128
+
+
 # Pool for letters, digits, symbols
 lower_alphabet = string.ascii_lowercase
 upper_alphabet = string.ascii_uppercase
@@ -76,6 +80,21 @@ def transform_word(word):
         transformed.append(selected_letter)
 
     return "".join(transformed)
+
+# Transform multiple words func
+def transform_words(words):
+    transformed_words = []
+    for word in words:
+        transformed_words.append(transform_word(word))
+
+    return transformed_words
+
+# Insert string at random position func
+def insert_at_random_position(base_string, inserted_string):
+    position = secrets.randbelow(len(base_string) + 1)
+    result = (base_string[:position] + inserted_string + base_string[position:])
+    
+    return result
 
 
 # Theme selection and validation func
@@ -189,10 +208,10 @@ def get_password_constraints(available_length):
 def generate_random_password(uppercase_count, digit_count, symbol_count, lowercase_count):
     
     # Select random elements from speciiced pool in range of count
-    generated_uppercase = "".join(secrets.choice(upper_alphabet) for _ in range(uppercase_count))
-    generated_digit = "".join(secrets.choice(digits) for _ in range(digit_count))
-    generated_symbol = "".join(secrets.choice(symbols) for _ in range(symbol_count))
-    generated_lowercase = "".join(secrets.choice(lower_alphabet) for _ in range(lowercase_count))
+    generated_uppercase = generate_random_characters(upper_alphabet, uppercase_count)
+    generated_digit = generate_random_characters(digits, digit_count)
+    generated_symbol = generate_random_characters(symbols, symbol_count)
+    generated_lowercase = generate_random_characters(lower_alphabet, lowercase_count)
 
     # Put all together
     result = generated_uppercase + generated_digit + generated_symbol + generated_lowercase
@@ -204,6 +223,9 @@ def generate_random_password(uppercase_count, digit_count, symbol_count, lowerca
     
     return generated_password
 
+# Generate random characters func
+def generate_random_characters(pool, count):
+    return "".join(secrets.choice(pool) for _ in range (count))
 
 # Calcuate estimated password entropy func
 def calculate_entropy(password):
@@ -253,7 +275,7 @@ def strengthen_password(password, additional_length):
     combined_pool = lower_alphabet + upper_alphabet + digits + symbols
 
     # Generate additional random characters
-    additional_chars = "".join(secrets.choice(combined_pool) for _ in range(additional_length))
+    additional_chars = generate_random_characters(combined_pool, additional_length)
 
     # Combine original password with additional characters
     strengthened_password = password + additional_chars
@@ -266,7 +288,7 @@ def strengthen_password(password, additional_length):
 def random_password_mode():
 
     password_length = get_valid_input(
-        "Enter password length: ", 1, 128
+        "Enter password length: ", 1, MAX_PASSWORD_LENGTH
     )
 
     uppercase_count, digit_count, symbol_count, lowercase_count = (
@@ -302,7 +324,7 @@ def themed_password_mode():
 
     # Collect desired password length
     password_length = get_valid_input(
-        "\nEnter password length: ", 2, 128)
+        "\nEnter password length: ", 2, MAX_PASSWORD_LENGTH)
 
     # Reserve at least one character for random generation
     available_length = password_length - 1
@@ -335,13 +357,11 @@ def themed_password_mode():
             "before running out of fitting words.")
 
     # Transform selected words
-    transformed_words = []
-
-    for word in selected_words:
-        transformed_words.append(transform_word(word))
+    transformed_words = transform_words(selected_words)
 
     # Combine transformed words
     transformed_part = "".join(transformed_words)
+
     print(f"\nSelected words: {', '.join(selected_words)}")
     print(f"Transformed words: {', '.join(transformed_words)}")
 
@@ -378,12 +398,9 @@ def themed_password_mode():
 
     # Generate remaining random characters
     random_part = generate_random_password(uppercase_count, digit_count, symbol_count, lowercase_count)
-
-    # Random insertion position
-    position = secrets.randbelow(len(random_part) + 1)
-
+    
     # Combine themed and random characters
-    generated_password = (random_part[:position] + transformed_part + random_part[position:])
+    generated_password = insert_at_random_position(random_part, transformed_part)
 
     # Store themed password generation settings
     settings = {
@@ -409,7 +426,6 @@ def display_password_results(password, label="Generated Password"):
 
 # Regenerate password func
 def regenerate_password(settings):
-
     # Generate random characters using stored constraints
     random_part = generate_random_password(
         settings["uppercase_count"],
@@ -424,23 +440,18 @@ def regenerate_password(settings):
 
     # Themed password mode
     else:
-        transformed_words = []
-
         # Transform the original selected words again
-        for word in settings["selected_words"]:
-            transformed_words.append(transform_word(word))
+        transformed_words = transform_words(settings["selected_words"])
 
         # Combine transformed words
         transformed_part = "".join(transformed_words)
 
-        # Select random insertion position
-        position = secrets.randbelow(len(random_part) + 1)
-
         # Combine themed and random characters
-        generated_password = (random_part[:position] + transformed_part + random_part[position:])
+        generated_password = insert_at_random_position(random_part, transformed_part)
 
     # Preserve strengthened password length
     additional_length = settings.get("additional_length", 0)
+
     if additional_length > 0:
         generated_password = strengthen_password(generated_password, additional_length)
 
@@ -500,7 +511,7 @@ def main():
                 current_length = len(generated_password)
 
                 # Check maximum password length
-                if current_length >= 128:
+                if current_length >= MAX_PASSWORD_LENGTH:
                     print("\nMaximum password length reached.")
                     continue
 
@@ -508,7 +519,7 @@ def main():
 
                 new_length = get_valid_input(
                     "Enter new desired password length: ",
-                    current_length + 1, 128)
+                    current_length + 1, MAX_PASSWORD_LENGTH)
 
                 # Calculate additional characters needed
                 additional_length = new_length - current_length
