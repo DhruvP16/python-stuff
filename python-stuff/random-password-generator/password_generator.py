@@ -1,10 +1,36 @@
 import string
 import secrets
 import math
+import subprocess
+import sys
 
 # Password Configuration
 MAX_PASSWORD_LENGTH = 128
 
+# ANSI terminal colors
+RESET = "\033[0m"
+RED = "\033[91m"
+MAGENTA = "\033[95m"
+YELLOW = "\033[93m"
+GREEN = "\033[92m"
+CYAN = "\033[96m"
+BOLD = "\033[1m"
+
+# Password strength colors
+STRENGTH_COLORS = {
+    "Very Weak": RED,
+    "Weak": MAGENTA,
+    "Moderate": YELLOW,
+    "Strong": GREEN,
+    "Very Strong": BOLD + GREEN
+}
+
+# Color terminal text func
+def color_text(text, color):
+    if sys.stdout.isatty():
+        return f"{color}{text}{RESET}"
+
+    return text
 
 # Pool for letters, digits, symbols
 lower_alphabet = string.ascii_lowercase
@@ -420,9 +446,12 @@ def themed_password_mode():
 def display_password_results(password, label="Generated Password"):
     entropy = calculate_entropy(password)
     strength = classify_password_strength(entropy)
-    print(f"\n{label}: {password}")
+    colored_password = color_text(password, BOLD + CYAN)
+    colored_strength = color_text(strength, STRENGTH_COLORS[strength])
+
+    print(f"\n{label}: {colored_password}")
     print(f"Estimated Entropy: {entropy:.2f} bits")
-    print(f"Estimated Strength: {strength}")
+    print(f"Estimated Strength: {colored_strength}")
 
 # Regenerate password func
 def regenerate_password(settings):
@@ -456,6 +485,21 @@ def regenerate_password(settings):
         generated_password = strengthen_password(generated_password, additional_length)
 
     return generated_password
+
+
+# Copy password to clipboard func
+def copy_password(password):
+    try:
+        subprocess.run(
+            ["pbcopy"],
+            input=password,
+            text=True,
+            check=True
+        )
+
+        print("\nPassword copied to clipboard.")
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        print("\nUnable to copy password to clipboard.")
 
 
 # Main program
@@ -494,7 +538,7 @@ def main():
         # Password options loop
         while True:
             user_choice = get_valid_input(
-                "\n1. Keep password and return to main menu\n"
+                "\n1. Copy password to clipboard and return to main menu\n"
                 "2. Strengthen password\n"
                 "3. Regenerate password\n"
                 "4. Exit program\n\n"
@@ -503,7 +547,7 @@ def main():
 
             # Keep password
             if user_choice == 1:
-                print("\nPassword kept.")
+                copy_password(generated_password)
                 break
 
             # Strengthen password
