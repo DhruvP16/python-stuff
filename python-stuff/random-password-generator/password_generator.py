@@ -1,5 +1,6 @@
 import string
 import secrets
+import math
 
 # Pool for letters, digits, symbols
 lower_alphabet = string.ascii_lowercase
@@ -204,6 +205,63 @@ def generate_random_password(uppercase_count, digit_count, symbol_count, lowerca
     return generated_password
 
 
+# Calcuate estimated password entropy func
+def calculate_entropy(password):
+    pool_size = 0
+
+    # Determine which character types are present
+    if any(letter in lower_alphabet for letter in password):
+        pool_size += len(lower_alphabet)
+
+    if any(letter in upper_alphabet for letter in password):
+        pool_size += len(upper_alphabet)
+
+    if any(letter in digits for letter in password):
+        pool_size += len(digits)
+
+    if any(letter in symbols for letter in password):
+        pool_size += len(symbols)
+
+    # Prevent log2(0)
+    if pool_size == 0:
+        return 0
+
+    # Calculate estimated entropy
+    entropy = len(password) * math.log2(pool_size)
+
+    return entropy
+
+
+# Clarify password strength func
+def classify_password_strength(entropy):
+    if entropy >= 100:
+        return "Very Strong"
+    elif entropy >= 80:
+        return "Strong"
+    elif entropy >= 60:
+        return "Moderate"
+    elif entropy >= 40:
+        return "Weak"
+    else:
+        return "Very Weak"
+
+
+# Strengthen password func
+def strengthen_password(password, additional_length):
+
+    # Combine all character pools
+    combined_pool = lower_alphabet + upper_alphabet + digits + symbols
+
+    # Generate additional random characters
+    additional_chars = "".join(secrets.choice(combined_pool) for _ in range(additional_length))
+
+    # Combine original password with additional characters
+    strengthened_password = password + additional_chars
+
+    return strengthened_password
+
+
+
 print("Welcome to the Password Generator!\n")
 
 # Selection Mode for password
@@ -220,7 +278,8 @@ if user_choice == 1:
 
     uppercase_count, digit_count, symbol_count, lowercase_count = get_password_constraints(password_length)
     generated_password = generate_random_password(uppercase_count, digit_count, symbol_count, lowercase_count)
-    print(f"\nGenerated Password: {generated_password}");   
+    print(f"\nGenerated Password: {generated_password}")
+
 
 # Themed password mode
 else:
@@ -298,6 +357,49 @@ else:
 
     print(f"\nGenerated Password: {generated_password}")
 
-    # Basic security warning
-    if remaining_length < 16:
-        print("Warning: Consider using more independently generated random characters.")
+
+entropy = calculate_entropy(generated_password)
+strength = classify_password_strength(entropy)
+print(f"Estimated Entropy: {entropy:.2f} bits")
+print(f"Estimated Strength: {strength}")
+
+
+# Password strengthening option
+if len(generated_password) < 128:
+    user_choice = get_valid_input(
+        "\n1. Keep password\n"
+        "2. Strengthen password\n\n"
+        "Enter choice: ", 1, 2
+    )
+
+    if user_choice == 2:
+
+        current_length = len(generated_password)
+
+        print(f"\nCurrent password length: {current_length}")
+
+        new_length = get_valid_input(
+            "Enter new desired password length: ",
+            current_length + 1, 128)
+
+        # Calculate additional characters needed
+        additional_length = new_length - current_length
+
+        # Strengthen password
+        generated_password = strengthen_password(generated_password, additional_length)
+
+        # Recalculate entropy and strength
+        entropy = calculate_entropy(generated_password)
+        strength = classify_password_strength(entropy)
+
+        print(f"\nNew Generated Password: {generated_password}")
+        print(f"Estimated Entropy: {entropy:.2f} bits")
+        print(f"Estimated Strength: {strength}")
+
+    else:
+        print("\nPassword kept.")
+
+else:
+    print("\nMaximum password length reached.")
+
+
